@@ -1,7 +1,7 @@
 # serpau-server
 
 API de serpau. con Spring Boot 3.5 y Java 21. Contrato en `docs/api.md`.
-El frontend está en [serpau-client](https://github.com/sergiordguez/serpau-client).
+El frontend está en [serpau-client](https://github.com/sergiorodriguezgarcia/serpau-client).
 
 ## Variables de entorno
 

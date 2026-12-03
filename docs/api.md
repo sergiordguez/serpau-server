@@ -7,7 +7,7 @@ Sin autenticación.
 ## Tipos
 
 ```ts
-type Categoria = 'RESTAURANTE' | 'CAFETERIA' | 'OTRO';
+type Categoria = 'RESTAURANTE' | 'CAFETERIA' | 'OTRO' | 'CIUDAD';   // CIUDAD: viajes, sin reseñas
 
 interface Persona       { id: number; nombre: string }
 
@@ -53,7 +53,7 @@ interface Deseo         { id: string; titulo: string; notas: string | null;
 | POST | `/lugares/{id}/visitas` | `{ fecha, nota? }` | 201 `Visita` |
 | PUT | `/visitas/{id}` | `{ fecha, nota? }` | `Visita` |
 | DELETE | `/visitas/{id}` | | 204 |
-| PUT | `/visitas/{id}/resenas/{personaId}` | `{ puntuacion, precio?, texto? }` | `Resena` (crea o actualiza) |
+| PUT | `/visitas/{id}/resenas/{personaId}` | `{ puntuacion, precio?, texto? }` | `Resena` (crea o actualiza; 400 si el lugar es una ciudad) |
 | DELETE | `/visitas/{id}/resenas/{personaId}` | | 204 |
 | GET | `/albumes` | | `AlbumResumen[]`, por `fecha` desc (nulls last) y `creadoEn` desc |
 | POST | `/albumes` | `{ titulo, descripcion?, fecha? }` | 201 `AlbumResumen` |

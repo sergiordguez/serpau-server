@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.serpau.compartido.Textos;
 import app.serpau.compartido.error.NoEncontradoException;
+import app.serpau.compartido.error.PeticionInvalidaException;
 import app.serpau.lugares.api.LugarDetalleDto;
 import app.serpau.lugares.api.LugarPeticion;
 import app.serpau.lugares.api.LugarResumenDto;
@@ -142,7 +143,10 @@ public class LugarServicio {
 
     @Transactional
     public ResenaDto guardarResena(UUID visitaId, short personaId, ResenaPeticion peticion) {
-        obtenerVisita(visitaId);
+        Visita visita = obtenerVisita(visitaId);
+        if (obtenerEntidad(visita.getLugarId()).getCategoria() == Categoria.CIUDAD) {
+            throw new PeticionInvalidaException("Las ciudades no llevan reseñas");
+        }
         Resena resena = resenas.deVisitaYPersona(visitaId, personaId).orElseGet(() -> {
             Persona persona = personas.obtener(personaId);
             return new Resena(visitaId, persona);
