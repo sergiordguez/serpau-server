@@ -1,0 +1,39 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: serpau-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${DATABASE_USER:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway es la única fuente del esquema
+      ddl-auto: none
+    properties:
+      hibernate:
+        default_schema: serpau
+  flyway:
+    schemas: serpau
+    default-schema: serpau
+    create-schemas: true
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/docs/ui
+
+serpau:
+  origenes-permitidos: ${FRONTEND_URL:http://localhost:4200}
+  supabase:
+    url: ${SUPABASE_URL:}
+    clave-servicio: ${SUPABASE_SERVICE_KEY:}
+    bucket: ${STORAGE_BUCKET:fotos}
