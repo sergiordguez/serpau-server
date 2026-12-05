@@ -13,8 +13,7 @@ interface Persona       { id: number; nombre: string }
 
 interface LugarResumen  { id: string; nombre: string; categoria: Categoria; direccion: string | null;
                           latitud: number; longitud: number; visitas: number;
-                          ultimaVisita: string | null; puntuacionMedia: number | null;
-                          deseoPendiente: boolean }
+                          ultimaVisita: string | null; puntuacionMedia: number | null }
 interface LugarDetalle  { id: string; nombre: string; categoria: Categoria; direccion: string | null;
                           latitud: number; longitud: number; visitas: Visita[] }   // fecha desc
 interface Visita        { id: string; lugarId: string; fecha: string; nota: string | null;
@@ -32,11 +31,6 @@ interface Foto          { id: string; url: string; miniaturaUrl: string; ancho: 
                           lugarId: string | null }
 interface Subida        { fotoId: string; ruta: string; rutaMiniatura: string;
                           urlSubida: string; urlSubidaMiniatura: string }
-
-interface Deseo         { id: string; titulo: string; notas: string | null;
-                          lugar: { id: string; nombre: string; categoria: Categoria;
-                                   latitud: number; longitud: number } | null;
-                          cumplidoEn: string | null; creadoEn: string }
 ```
 
 ## Endpoints
@@ -64,12 +58,6 @@ interface Deseo         { id: string; titulo: string; notas: string | null;
 | POST | `/albumes/{id}/fotos/subidas` | | 201 `Subida` |
 | POST | `/albumes/{id}/fotos` | `{ fotoId, ruta, rutaMiniatura, ancho, alto, tomadaEn?, latitud?, longitud?, lugarId? }` | 201 `Foto` |
 | DELETE | `/fotos/{id}` | | 204 (borra también sus ficheros) |
-| GET | `/deseos?estado=PENDIENTE\|CUMPLIDO` | | `Deseo[]` (pendientes por `creadoEn` desc, cumplidos por `cumplidoEn` desc) |
-| POST | `/deseos` | `{ titulo, notas?, lugarId? }` | 201 `Deseo` |
-| PUT | `/deseos/{id}` | igual que POST | `Deseo` |
-| DELETE | `/deseos/{id}` | | 204 |
-| POST | `/deseos/{id}/cumplir` | `{ fecha }` | `Deseo`; si tiene lugar, crea una visita con esa fecha |
-| POST | `/deseos/{id}/reabrir` | | `Deseo` (`cumplidoEn` a null; no borra la visita) |
 
 ## Subida de fotos
 

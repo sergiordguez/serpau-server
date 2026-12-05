@@ -14,6 +14,5 @@ public record LugarResumenDto(
         double longitud,
         long visitas,
         LocalDate ultimaVisita,
-        Double puntuacionMedia,
-        boolean deseoPendiente) {
+        Double puntuacionMedia) {
 }

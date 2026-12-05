@@ -1,12 +1,9 @@
 package app.serpau.lugares.servicio;
 
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -66,11 +63,9 @@ public class LugarServicio {
         Map<UUID, Double> medias = resenas.medias().stream()
                 .filter(m -> m.media() != null)
                 .collect(Collectors.toMap(MediaPuntuacion::lugarId, MediaPuntuacion::media));
-        Set<UUID> conDeseo = new HashSet<>();
-        lugares.idsConDeseoPendiente().forEach(id -> conDeseo.add(UUID.fromString(id)));
 
         return encontrados.stream()
-                .map(l -> resumen(l, estadisticas.get(l.getId()), medias.get(l.getId()), conDeseo.contains(l.getId())))
+                .map(l -> resumen(l, estadisticas.get(l.getId()), medias.get(l.getId())))
                 .sorted(ORDEN_LISTADO)
                 .toList();
     }
@@ -91,7 +86,7 @@ public class LugarServicio {
     public LugarResumenDto crear(LugarPeticion peticion) {
         Lugar lugar = lugares.save(new Lugar(Textos.limpiar(peticion.nombre()), peticion.categoria(),
                 Textos.limpiar(peticion.direccion()), peticion.latitud(), peticion.longitud()));
-        return resumen(lugar, null, null, false);
+        return resumen(lugar, null, null);
     }
 
     @Transactional
@@ -101,10 +96,10 @@ public class LugarServicio {
                 Textos.limpiar(peticion.direccion()), peticion.latitud(), peticion.longitud());
         EstadisticaVisitas estadistica = visitas.estadisticas(id).stream().findFirst().orElse(null);
         Double media = resenas.medias(id).stream().findFirst().map(MediaPuntuacion::media).orElse(null);
-        return resumen(lugar, estadistica, media, lugares.tieneDeseoPendiente(id));
+        return resumen(lugar, estadistica, media);
     }
 
-    /** Las visitas y reseñas se borran en cascada en la BD; fotos y deseos quedan sin sitio. */
+    /** Las visitas y reseñas se borran en cascada en la BD; las fotos quedan sin sitio. */
     @Transactional
     public void eliminar(UUID id) {
         lugares.delete(obtenerEntidad(id));
@@ -112,10 +107,6 @@ public class LugarServicio {
 
     public Lugar obtenerEntidad(UUID id) {
         return lugares.findById(id).orElseThrow(() -> new NoEncontradoException("No existe el sitio " + id));
-    }
-
-    public Map<UUID, Lugar> porIds(Collection<UUID> ids) {
-        return lugares.findAllById(ids).stream().collect(Collectors.toMap(Lugar::getId, Function.identity()));
     }
 
     // Visitas
@@ -178,8 +169,7 @@ public class LugarServicio {
                         Collectors.mapping(ResenaDto::de, Collectors.toList())));
     }
 
-    private static LugarResumenDto resumen(Lugar lugar, EstadisticaVisitas estadistica, Double media,
-            boolean deseoPendiente) {
+    private static LugarResumenDto resumen(Lugar lugar, EstadisticaVisitas estadistica, Double media) {
         return new LugarResumenDto(
                 lugar.getId(),
                 lugar.getNombre(),
@@ -189,7 +179,6 @@ public class LugarServicio {
                 lugar.getLongitud(),
                 estadistica == null ? 0 : estadistica.visitas(),
                 estadistica == null ? null : estadistica.ultimaVisita(),
-                Puntuaciones.redondear(media),
-                deseoPendiente);
+                Puntuaciones.redondear(media));
     }
 }
